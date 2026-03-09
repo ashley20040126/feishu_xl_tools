@@ -8,425 +8,98 @@
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-primary: #0a0e1a;
-            --bg-card: #111827;
-            --bg-input: #1a2332;
-            --border: #2a3548;
-            --accent: #3b82f6;
-            --accent-hover: #2563eb;
-            --accent-glow: rgba(59, 130, 246, 0.15);
-            --success: #10b981;
-            --warning: #f59e0b;
-            --danger: #ef4444;
-            --text-primary: #f1f5f9;
-            --text-secondary: #94a3b8;
-            --text-dim: #64748b;
+            --bg-primary: #0a0e1a; --bg-card: #111827; --bg-input: #1a2332;
+            --border: #2a3548; --accent: #3b82f6; --accent-hover: #2563eb;
+            --accent-glow: rgba(59,130,246,0.15); --success: #10b981;
+            --warning: #f59e0b; --danger: #ef4444;
+            --text-primary: #f1f5f9; --text-secondary: #94a3b8; --text-dim: #64748b;
         }
-
         * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Noto Sans SC', sans-serif; background: var(--bg-primary); color: var(--text-primary); min-height: 100vh; }
+        body::before { content:''; position:fixed; inset:0; background: linear-gradient(rgba(59,130,246,0.03) 1px,transparent 1px), linear-gradient(90deg,rgba(59,130,246,0.03) 1px,transparent 1px); background-size:60px 60px; pointer-events:none; z-index:0; }
+        .app-container { position:relative; z-index:1; max-width:1100px; margin:0 auto; padding:32px 24px 64px; }
+        .app-header { text-align:center; margin-bottom:24px; }
+        .app-header h1 { font-size:28px; font-weight:900; background:linear-gradient(135deg,#60a5fa,#a78bfa); -webkit-background-clip:text; -webkit-text-fill-color:transparent; margin-bottom:8px; }
+        .app-header p { color:var(--text-dim); font-size:14px; }
 
-        body {
-            font-family: 'Noto Sans SC', sans-serif;
-            background: var(--bg-primary);
-            color: var(--text-primary);
-            min-height: 100vh;
-        }
+        /* 顶部 Tab */
+        .mode-tabs { display:flex; justify-content:center; gap:4px; margin-bottom:28px; background:var(--bg-card); border-radius:12px; padding:4px; border:1px solid var(--border); max-width:400px; margin-left:auto; margin-right:auto; }
+        .mode-tab { flex:1; padding:10px 20px; border-radius:10px; text-align:center; cursor:pointer; font-size:14px; font-weight:600; color:var(--text-dim); transition:all 0.2s; }
+        .mode-tab.active { background:var(--accent); color:white; }
+        .mode-tab:hover:not(.active) { color:var(--text-secondary); }
 
-        /* 背景网格 */
-        body::before {
-            content: '';
-            position: fixed;
-            inset: 0;
-            background:
-                linear-gradient(rgba(59,130,246,0.03) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(59,130,246,0.03) 1px, transparent 1px);
-            background-size: 60px 60px;
-            pointer-events: none;
-            z-index: 0;
-        }
+        .card { background:var(--bg-card); border:1px solid var(--border); border-radius:16px; padding:28px; margin-bottom:20px; transition:border-color 0.3s; }
+        .card:hover { border-color:rgba(59,130,246,0.3); }
+        .card-title { font-size:15px; font-weight:700; margin-bottom:20px; display:flex; align-items:center; gap:10px; }
+        .card-title .icon { width:32px; height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0; }
+        .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+        .form-group { display:flex; flex-direction:column; gap:6px; }
+        .form-group.full { grid-column:1/-1; }
+        .form-label { font-size:12px; font-weight:500; color:var(--text-secondary); letter-spacing:0.3px; }
+        .form-input { background:var(--bg-input); border:1px solid var(--border); border-radius:10px; padding:10px 14px; color:var(--text-primary); font-size:13px; font-family:inherit; outline:none; transition:all 0.2s; }
+        .form-input:focus { border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-glow); }
+        .form-input::placeholder { color:var(--text-dim); }
+        textarea.form-input { min-height:80px; resize:vertical; line-height:1.6; }
+        select.form-input { cursor:pointer; }
+        .form-hint { font-size:11px; color:var(--text-dim); line-height:1.5; }
+        .upload-zone { border:2px dashed var(--border); border-radius:12px; padding:40px 20px; text-align:center; cursor:pointer; transition:all 0.3s; position:relative; overflow:hidden; }
+        .upload-zone:hover,.upload-zone.dragover { border-color:var(--accent); background:var(--accent-glow); }
+        .upload-zone input[type="file"] { position:absolute; inset:0; opacity:0; cursor:pointer; }
+        .preview-img { max-width:100%; max-height:300px; border-radius:8px; border:1px solid var(--border); margin-top:12px; }
+        .btn { padding:10px 24px; border-radius:10px; font-size:13px; font-weight:600; font-family:inherit; cursor:pointer; border:none; transition:all 0.2s; display:inline-flex; align-items:center; gap:8px; }
+        .btn-primary { background:var(--accent); color:white; }
+        .btn-primary:hover:not(:disabled) { background:var(--accent-hover); transform:translateY(-1px); box-shadow:0 4px 12px rgba(59,130,246,0.4); }
+        .btn-success { background:var(--success); color:white; }
+        .btn-success:hover:not(:disabled) { background:#059669; }
+        .btn-danger { background:var(--danger); color:white; }
+        .btn-danger:hover:not(:disabled) { background:#dc2626; }
+        .btn-outline { background:transparent; color:var(--text-secondary); border:1px solid var(--border); }
+        .btn-outline:hover { border-color:var(--text-secondary); color:var(--text-primary); }
+        .btn-sm { padding:6px 14px; font-size:12px; border-radius:8px; }
+        .btn:disabled { opacity:0.5; cursor:not-allowed; }
+        .btn-group { display:flex; gap:12px; justify-content:center; margin-top:24px; }
+        .field-tags { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+        .field-tag { padding:4px 12px; background:rgba(59,130,246,0.1); border:1px solid rgba(59,130,246,0.2); border-radius:6px; font-size:12px; color:#93c5fd; }
+        .field-tag .type-badge { font-size:10px; color:var(--text-dim); margin-left:4px; }
+        .preview-table-wrap { overflow-x:auto; margin-top:16px; border-radius:10px; border:1px solid var(--border); }
+        .preview-table { width:100%; border-collapse:collapse; font-size:13px; }
+        .preview-table th { background:rgba(59,130,246,0.08); padding:10px 14px; text-align:left; font-weight:600; color:var(--text-secondary); white-space:nowrap; border-bottom:1px solid var(--border); }
+        .preview-table td { padding:10px 14px; border-bottom:1px solid rgba(42,53,72,0.5); }
+        .preview-table tr:last-child td { border-bottom:none; }
+        .preview-table .cell-edit { background:var(--bg-input); border:1px solid var(--border); border-radius:6px; padding:6px 10px; color:var(--text-primary); font-size:13px; font-family:inherit; width:100%; min-width:80px; outline:none; }
+        .preview-table .cell-edit:focus { border-color:var(--accent); }
+        .status-bar { padding:12px 16px; border-radius:10px; font-size:13px; display:flex; align-items:center; gap:10px; margin-top:16px; }
+        .status-bar.info { background:rgba(59,130,246,0.1); color:#93c5fd; border:1px solid rgba(59,130,246,0.2); }
+        .status-bar.success { background:rgba(16,185,129,0.1); color:#6ee7b7; border:1px solid rgba(16,185,129,0.2); }
+        .status-bar.error { background:rgba(239,68,68,0.1); color:#fca5a5; border:1px solid rgba(239,68,68,0.2); }
+        .status-bar.loading { background:rgba(245,158,11,0.1); color:#fcd34d; border:1px solid rgba(245,158,11,0.2); }
+        .spinner { width:18px; height:18px; border:2px solid transparent; border-top-color:currentColor; border-radius:50%; animation:spin 0.8s linear infinite; flex-shrink:0; }
+        @keyframes spin { to { transform:rotate(360deg); } }
+        .collapse-content { margin-top:10px; padding:12px; background:var(--bg-input); border-radius:8px; font-size:12px; color:var(--text-dim); white-space:pre-wrap; word-break:break-all; max-height:200px; overflow-y:auto; }
 
-        .app-container {
-            position: relative;
-            z-index: 1;
-            max-width: 1100px;
-            margin: 0 auto;
-            padding: 32px 24px 64px;
-        }
+        /* 任务列表 */
+        .task-card { background:var(--bg-card); border:1px solid var(--border); border-radius:12px; padding:20px; margin-bottom:12px; }
+        .task-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+        .task-name { font-weight:700; font-size:15px; }
+        .task-badge { padding:3px 10px; border-radius:6px; font-size:11px; font-weight:600; }
+        .task-badge.running { background:rgba(59,130,246,0.15); color:#60a5fa; }
+        .task-badge.idle { background:rgba(16,185,129,0.15); color:#6ee7b7; }
+        .task-badge.error { background:rgba(239,68,68,0.15); color:#fca5a5; }
+        .task-badge.disabled { background:rgba(100,116,139,0.15); color:#94a3b8; }
+        .task-meta { font-size:12px; color:var(--text-dim); margin-bottom:12px; line-height:1.8; }
+        .task-actions { display:flex; gap:8px; }
+        .log-entry { font-size:12px; padding:4px 0; border-bottom:1px solid rgba(42,53,72,0.3); display:flex; gap:8px; }
+        .log-time { color:var(--text-dim); flex-shrink:0; }
+        .log-level { font-weight:600; flex-shrink:0; width:60px; }
+        .log-level.SUCCESS { color:#6ee7b7; }
+        .log-level.ERROR { color:#fca5a5; }
+        .log-level.WARN { color:#fcd34d; }
+        .log-level.INFO { color:#93c5fd; }
 
-        /* 顶部标题 */
-        .app-header {
-            text-align: center;
-            margin-bottom: 40px;
-        }
-        .app-header h1 {
-            font-size: 28px;
-            font-weight: 900;
-            letter-spacing: -0.5px;
-            background: linear-gradient(135deg, #60a5fa 0%, #a78bfa 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            margin-bottom: 8px;
-        }
-        .app-header p {
-            color: var(--text-dim);
-            font-size: 14px;
-        }
+        .screenshot-preview { margin-top:16px; text-align:center; }
+        .screenshot-preview img { max-width:100%; max-height:400px; border-radius:8px; border:1px solid var(--border); }
 
-        /* 步骤指示器 */
-        .steps-bar {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0;
-            margin-bottom: 36px;
-        }
-        .step-item {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            padding: 8px 16px;
-            border-radius: 8px;
-            font-size: 13px;
-            font-weight: 500;
-            color: var(--text-dim);
-            transition: all 0.3s;
-        }
-        .step-item.active {
-            color: var(--accent);
-            background: var(--accent-glow);
-        }
-        .step-item.done {
-            color: var(--success);
-        }
-        .step-num {
-            width: 24px;
-            height: 24px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 12px;
-            font-weight: 700;
-            border: 2px solid currentColor;
-            flex-shrink: 0;
-        }
-        .step-item.done .step-num {
-            background: var(--success);
-            border-color: var(--success);
-            color: white;
-        }
-        .step-item.active .step-num {
-            background: var(--accent);
-            border-color: var(--accent);
-            color: white;
-        }
-        .step-connector {
-            width: 40px;
-            height: 2px;
-            background: var(--border);
-            flex-shrink: 0;
-        }
-
-        /* 卡片 */
-        .card {
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            padding: 28px;
-            margin-bottom: 20px;
-            transition: border-color 0.3s;
-        }
-        .card:hover {
-            border-color: rgba(59, 130, 246, 0.3);
-        }
-        .card-title {
-            font-size: 15px;
-            font-weight: 700;
-            margin-bottom: 20px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        .card-title .icon {
-            width: 32px;
-            height: 32px;
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 16px;
-            flex-shrink: 0;
-        }
-
-        /* 表单 */
-        .form-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 16px;
-        }
-        .form-group {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
-        .form-group.full {
-            grid-column: 1 / -1;
-        }
-        .form-label {
-            font-size: 12px;
-            font-weight: 500;
-            color: var(--text-secondary);
-            letter-spacing: 0.3px;
-        }
-        .form-input {
-            background: var(--bg-input);
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 10px 14px;
-            color: var(--text-primary);
-            font-size: 13px;
-            font-family: inherit;
-            outline: none;
-            transition: all 0.2s;
-        }
-        .form-input:focus {
-            border-color: var(--accent);
-            box-shadow: 0 0 0 3px var(--accent-glow);
-        }
-        .form-input::placeholder {
-            color: var(--text-dim);
-        }
-        textarea.form-input {
-            min-height: 100px;
-            resize: vertical;
-            line-height: 1.6;
-        }
-        .form-hint {
-            font-size: 11px;
-            color: var(--text-dim);
-            line-height: 1.5;
-        }
-
-        /* 上传区域 */
-        .upload-zone {
-            border: 2px dashed var(--border);
-            border-radius: 12px;
-            padding: 40px 20px;
-            text-align: center;
-            cursor: pointer;
-            transition: all 0.3s;
-            position: relative;
-            overflow: hidden;
-        }
-        .upload-zone:hover,
-        .upload-zone.dragover {
-            border-color: var(--accent);
-            background: var(--accent-glow);
-        }
-        .upload-zone input[type="file"] {
-            position: absolute;
-            inset: 0;
-            opacity: 0;
-            cursor: pointer;
-        }
-        .upload-icon {
-            font-size: 36px;
-            margin-bottom: 12px;
-            opacity: 0.6;
-        }
-        .upload-text {
-            color: var(--text-secondary);
-            font-size: 14px;
-            margin-bottom: 4px;
-        }
-        .upload-hint {
-            color: var(--text-dim);
-            font-size: 12px;
-        }
-
-        /* 预览图 */
-        .preview-img {
-            max-width: 100%;
-            max-height: 300px;
-            border-radius: 8px;
-            border: 1px solid var(--border);
-            margin-top: 12px;
-        }
-
-        /* 按钮 */
-        .btn {
-            padding: 12px 28px;
-            border-radius: 10px;
-            font-size: 14px;
-            font-weight: 600;
-            font-family: inherit;
-            cursor: pointer;
-            border: none;
-            transition: all 0.2s;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .btn-primary {
-            background: var(--accent);
-            color: white;
-        }
-        .btn-primary:hover:not(:disabled) {
-            background: var(--accent-hover);
-            transform: translateY(-1px);
-            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
-        }
-        .btn-success {
-            background: var(--success);
-            color: white;
-        }
-        .btn-success:hover:not(:disabled) {
-            background: #059669;
-        }
-        .btn-outline {
-            background: transparent;
-            color: var(--text-secondary);
-            border: 1px solid var(--border);
-        }
-        .btn-outline:hover {
-            border-color: var(--text-secondary);
-            color: var(--text-primary);
-        }
-        .btn:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
-        .btn-group {
-            display: flex;
-            gap: 12px;
-            justify-content: center;
-            margin-top: 24px;
-        }
-
-        /* 字段标签 */
-        .field-tags {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-top: 8px;
-        }
-        .field-tag {
-            padding: 4px 12px;
-            background: rgba(59, 130, 246, 0.1);
-            border: 1px solid rgba(59, 130, 246, 0.2);
-            border-radius: 6px;
-            font-size: 12px;
-            color: #93c5fd;
-        }
-        .field-tag .type-badge {
-            font-size: 10px;
-            color: var(--text-dim);
-            margin-left: 4px;
-        }
-
-        /* 数据预览表格 */
-        .preview-table-wrap {
-            overflow-x: auto;
-            margin-top: 16px;
-            border-radius: 10px;
-            border: 1px solid var(--border);
-        }
-        .preview-table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 13px;
-        }
-        .preview-table th {
-            background: rgba(59, 130, 246, 0.08);
-            padding: 10px 14px;
-            text-align: left;
-            font-weight: 600;
-            color: var(--text-secondary);
-            white-space: nowrap;
-            border-bottom: 1px solid var(--border);
-        }
-        .preview-table td {
-            padding: 10px 14px;
-            border-bottom: 1px solid rgba(42, 53, 72, 0.5);
-            color: var(--text-primary);
-        }
-        .preview-table tr:last-child td {
-            border-bottom: none;
-        }
-        .preview-table .cell-edit {
-            background: var(--bg-input);
-            border: 1px solid var(--border);
-            border-radius: 6px;
-            padding: 6px 10px;
-            color: var(--text-primary);
-            font-size: 13px;
-            font-family: inherit;
-            width: 100%;
-            min-width: 80px;
-            outline: none;
-        }
-        .preview-table .cell-edit:focus {
-            border-color: var(--accent);
-        }
-
-        /* 状态提示 */
-        .status-bar {
-            padding: 12px 16px;
-            border-radius: 10px;
-            font-size: 13px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin-top: 16px;
-        }
-        .status-bar.info { background: rgba(59, 130, 246, 0.1); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.2); }
-        .status-bar.success { background: rgba(16, 185, 129, 0.1); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.2); }
-        .status-bar.error { background: rgba(239, 68, 68, 0.1); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.2); }
-        .status-bar.loading { background: rgba(245, 158, 11, 0.1); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.2); }
-
-        /* 加载动画 */
-        .spinner {
-            width: 18px;
-            height: 18px;
-            border: 2px solid transparent;
-            border-top-color: currentColor;
-            border-radius: 50%;
-            animation: spin 0.8s linear infinite;
-            flex-shrink: 0;
-        }
-        @keyframes spin { to { transform: rotate(360deg); } }
-
-        /* 折叠面板 */
-        .collapse-toggle {
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            color: var(--text-dim);
-            font-size: 12px;
-            margin-top: 12px;
-        }
-        .collapse-toggle:hover { color: var(--text-secondary); }
-        .collapse-content {
-            margin-top: 10px;
-            padding: 12px;
-            background: var(--bg-input);
-            border-radius: 8px;
-            font-size: 12px;
-            color: var(--text-dim);
-            white-space: pre-wrap;
-            word-break: break-all;
-            max-height: 200px;
-            overflow-y: auto;
-        }
-
-        /* 响应式 */
-        @media (max-width: 640px) {
-            .form-grid { grid-template-columns: 1fr; }
-            .steps-bar { flex-wrap: wrap; gap: 4px; }
-            .step-connector { width: 20px; }
-            .card { padding: 20px; }
-        }
+        @media (max-width:640px) { .form-grid{grid-template-columns:1fr;} .card{padding:20px;} }
     </style>
 </head>
 <body>
@@ -434,147 +107,159 @@
 
     <script>
         // ============================================================
-        // 应用状态
+        // 状态
         // ============================================================
-        const state = {
-            // 配置
+        const S = {
+            mode: 'manual',  // manual | scheduled
+            backendUrl: localStorage.getItem('qc_backend_url') || '',
+            // 手动模式
             apiKey: localStorage.getItem('qc_api_key') || '',
             apiBase: localStorage.getItem('qc_api_base') || 'https://dashscope.aliyuncs.com/compatible-mode/v1',
             aiModel: localStorage.getItem('qc_ai_model') || 'qwen-vl-max',
             appToken: localStorage.getItem('qc_app_token') || '',
             tableId: localStorage.getItem('qc_table_id') || '',
             userInstruction: localStorage.getItem('qc_instruction') || '',
-
-            // 后端地址
-            backendUrl: localStorage.getItem('qc_backend_url') || (location.hostname === 'localhost' ? 'http://localhost:8000' : ''),
-
-            // 运行时
-            step: 1,  // 1=配置, 2=上传识别, 3=预览确认, 4=完成
-            fields: null,
-            imageFile: null,
-            imagePreview: null,
-            recognizedRecords: null,
-            aiRawResponse: null,
-            loading: false,
-            status: null,  // {type: 'info'|'success'|'error'|'loading', text: ''}
-            showRaw: false,
+            step: 1, fields: null, imageFile: null, imagePreview: null,
+            recognizedRecords: null, aiRawResponse: null,
+            loading: false, status: null, showRaw: false,
+            // 定时模式
+            tasks: [], taskLogs: [], viewingTaskId: null,
+            testScreenshot: null,
+            // 新建任务表单
+            tf: {
+                task_name: '', target_url: '', cookies_text: '',
+                wait_seconds: 5, schedule_type: 'hourly',
+                trigger_minutes: '0', trigger_hours: '',
+                interval_minutes: 60,
+            },
         };
 
-        // ============================================================
-        // 工具函数
-        // ============================================================
         function saveConfig() {
-            localStorage.setItem('qc_api_key', state.apiKey);
-            localStorage.setItem('qc_api_base', state.apiBase);
-            localStorage.setItem('qc_ai_model', state.aiModel);
-            localStorage.setItem('qc_app_token', state.appToken);
-            localStorage.setItem('qc_table_id', state.tableId);
-            localStorage.setItem('qc_instruction', state.userInstruction);
-            localStorage.setItem('qc_backend_url', state.backendUrl);
+            ['apiKey','apiBase','aiModel','appToken','tableId','userInstruction','backendUrl'].forEach(k => {
+                localStorage.setItem('qc_' + k.replace(/[A-Z]/g, m => '_'+m.toLowerCase()), S[k]);
+            });
+            localStorage.setItem('qc_backend_url', S.backendUrl);
+            localStorage.setItem('qc_api_key', S.apiKey);
+            localStorage.setItem('qc_api_base', S.apiBase);
+            localStorage.setItem('qc_ai_model', S.aiModel);
+            localStorage.setItem('qc_app_token', S.appToken);
+            localStorage.setItem('qc_table_id', S.tableId);
+            localStorage.setItem('qc_instruction', S.userInstruction);
         }
-
-        function setStatus(type, text) {
-            state.status = { type, text };
-            render();
+        function setStatus(type, text) { S.status = {type, text}; render(); }
+        function fieldTypeLabel(t) {
+            const m = {1:'文本',2:'数字',3:'单选',4:'多选',5:'日期',7:'复选',11:'人员',13:'电话',15:'链接',17:'附件',20:'公式',1001:'创建时间',1002:'修改时间',1003:'创建人',1004:'修改人'};
+            return m[t]||`类型${t}`;
         }
-
-        function fieldTypeLabel(type) {
-            const map = { 1: '文本', 2: '数字', 3: '单选', 4: '多选', 5: '日期', 7: '复选', 11: '人员', 13: '电话', 15: '链接', 17: '附件', 18: '关联', 20: '公式', 21: '双向关联', 22: '地点', 23: '群组', 1001: '创建时间', 1002: '修改时间', 1003: '创建人', 1004: '修改人', 1005: '自动编号' };
-            return map[type] || `类型${type}`;
+        function api(path, opts={}) {
+            const base = S.backendUrl || '';
+            return fetch(base + path, opts);
         }
 
         // ============================================================
-        // API 调用
+        // 手动模式 API
         // ============================================================
         async function fetchFields() {
-            state.loading = true;
-            setStatus('loading', '正在读取飞书表格字段...');
+            S.loading = true; setStatus('loading', '正在读取飞书表格字段...');
             try {
-                const resp = await fetch(`${state.backendUrl}/api/fields`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ app_token: state.appToken, table_id: state.tableId }),
-                });
-                const data = await resp.json();
-                if (!resp.ok) throw new Error(data.detail || '请求失败');
-                state.fields = data.fields;
-                state.step = 2;
-                setStatus('success', `成功读取 ${data.fields.length} 个字段`);
-            } catch (e) {
-                setStatus('error', `读取字段失败: ${e.message}`);
-            } finally {
-                state.loading = false;
-                render();
-            }
+                const r = await api('/api/fields', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({app_token:S.appToken,table_id:S.tableId})});
+                const d = await r.json(); if(!r.ok) throw new Error(d.detail||'请求失败');
+                S.fields = d.fields; S.step = 2; setStatus('success',`成功读取 ${d.fields.length} 个字段`);
+            } catch(e) { setStatus('error',`读取字段失败: ${e.message}`); }
+            finally { S.loading=false; render(); }
         }
-
         async function recognizeImage() {
-            if (!state.imageFile) { setStatus('error', '请先上传截图'); return; }
-
-            state.loading = true;
-            setStatus('loading', '正在调用AI模型识别截图，请稍候...');
-            render();
-
-            const formData = new FormData();
-            formData.append('image', state.imageFile);
-            formData.append('app_token', state.appToken);
-            formData.append('table_id', state.tableId);
-            formData.append('ai_api_key', state.apiKey);
-            formData.append('ai_api_base', state.apiBase);
-            formData.append('ai_model', state.aiModel);
-            formData.append('user_instruction', state.userInstruction);
-
+            if(!S.imageFile){setStatus('error','请先上传截图');return;}
+            S.loading=true; setStatus('loading','正在调用AI识别，请稍候...'); render();
+            const fd = new FormData();
+            fd.append('image',S.imageFile); fd.append('app_token',S.appToken); fd.append('table_id',S.tableId);
+            fd.append('ai_api_key',S.apiKey); fd.append('ai_api_base',S.apiBase); fd.append('ai_model',S.aiModel);
+            fd.append('user_instruction',S.userInstruction);
             try {
-                const resp = await fetch(`${state.backendUrl}/api/recognize`, {
-                    method: 'POST',
-                    body: formData,
-                });
-                const data = await resp.json();
-                if (!resp.ok) throw new Error(data.detail || '请求失败');
-
-                if (!data.success) {
-                    state.aiRawResponse = data.ai_raw_response;
-                    setStatus('error', data.error || 'AI识别失败');
-                    state.showRaw = true;
-                } else {
-                    state.recognizedRecords = data.recognized_records;
-                    state.aiRawResponse = data.ai_raw_response;
-                    state.step = 3;
-                    setStatus('success', `识别出 ${data.recognized_records.length} 条记录，请预览确认`);
-                }
-            } catch (e) {
-                setStatus('error', `识别失败: ${e.message}`);
-            } finally {
-                state.loading = false;
-                render();
-            }
+                const r = await api('/api/recognize',{method:'POST',body:fd});
+                const d = await r.json(); if(!r.ok) throw new Error(d.detail||'请求失败');
+                if(!d.success){S.aiRawResponse=d.ai_raw_response; setStatus('error',d.error||'识别失败'); S.showRaw=true;}
+                else{S.recognizedRecords=d.recognized_records; S.aiRawResponse=d.ai_raw_response; S.step=3; setStatus('success',`识别出 ${d.recognized_records.length} 条记录`);}
+            } catch(e){setStatus('error',`识别失败: ${e.message}`);}
+            finally{S.loading=false; render();}
+        }
+        async function writeRecords() {
+            S.loading=true; setStatus('loading','正在写入飞书表格...'); render();
+            const fd = new FormData();
+            fd.append('app_token',S.appToken); fd.append('table_id',S.tableId);
+            fd.append('records',JSON.stringify(S.recognizedRecords));
+            try {
+                const r = await api('/api/write',{method:'POST',body:fd});
+                const d = await r.json(); if(!r.ok) throw new Error(d.detail||'写入失败');
+                S.step=4; setStatus('success',`成功写入 ${S.recognizedRecords.length} 条记录！`);
+            } catch(e){setStatus('error',`写入失败: ${e.message}`);}
+            finally{S.loading=false; render();}
         }
 
-        async function writeRecords() {
-            state.loading = true;
-            setStatus('loading', '正在写入飞书表格...');
+        // ============================================================
+        // 定时任务 API
+        // ============================================================
+        async function loadTasks() {
+            try { const r = await api('/api/tasks'); const d = await r.json(); S.tasks = d.tasks||[]; } catch(e){}
             render();
-
-            const formData = new FormData();
-            formData.append('app_token', state.appToken);
-            formData.append('table_id', state.tableId);
-            formData.append('records', JSON.stringify(state.recognizedRecords));
-
+        }
+        async function loadTaskLogs(taskId) {
+            try { const r = await api(`/api/tasks/${taskId}/logs`); const d = await r.json(); S.taskLogs = d.logs||[]; S.viewingTaskId = taskId; } catch(e){}
+            render();
+        }
+        async function createTask() {
+            const tf = S.tf;
+            if(!tf.target_url||!tf.cookies_text){setStatus('error','请填写千川后台URL和Cookie');return;}
+            let cookies;
+            try { cookies = JSON.parse(tf.cookies_text); } catch(e){setStatus('error','Cookie JSON格式错误');return;}
+            const body = {
+                task_name: tf.task_name || '我的定时任务',
+                target_url: tf.target_url, cookies: cookies,
+                wait_seconds: parseInt(tf.wait_seconds)||5,
+                ai_api_key: S.apiKey, ai_api_base: S.apiBase, ai_model: S.aiModel,
+                user_instruction: S.userInstruction,
+                app_token: S.appToken, table_id: S.tableId,
+                schedule_type: tf.schedule_type,
+                trigger_minutes: tf.trigger_minutes.split(',').map(s=>parseInt(s.trim())).filter(n=>!isNaN(n)),
+                trigger_hours: tf.trigger_hours ? tf.trigger_hours.split(',').map(s=>parseInt(s.trim())).filter(n=>!isNaN(n)) : [],
+                interval_minutes: parseInt(tf.interval_minutes)||60,
+            };
             try {
-                const resp = await fetch(`${state.backendUrl}/api/write`, {
-                    method: 'POST',
-                    body: formData,
-                });
-                const data = await resp.json();
-                if (!resp.ok) throw new Error(data.detail || '写入失败');
-                state.step = 4;
-                setStatus('success', `成功写入 ${state.recognizedRecords.length} 条记录到飞书表格！`);
-            } catch (e) {
-                setStatus('error', `写入失败: ${e.message}`);
-            } finally {
-                state.loading = false;
-                render();
-            }
+                const r = await api('/api/tasks',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+                const d = await r.json(); if(!r.ok) throw new Error(d.detail||'创建失败');
+                setStatus('success','定时任务已创建');
+                await loadTasks();
+            } catch(e){setStatus('error',`创建失败: ${e.message}`);}
+        }
+        async function toggleTask(taskId) {
+            await api(`/api/tasks/${taskId}/toggle`,{method:'POST'});
+            await loadTasks();
+        }
+        async function runTaskNow(taskId) {
+            await api(`/api/tasks/${taskId}/run`,{method:'POST'});
+            setStatus('info','任务已触发，稍后查看日志');
+            setTimeout(()=>loadTaskLogs(taskId), 3000);
+        }
+        async function deleteTask(taskId) {
+            if(!confirm('确定删除此任务？')) return;
+            await api(`/api/tasks/${taskId}`,{method:'DELETE'});
+            S.viewingTaskId = null; S.taskLogs = [];
+            await loadTasks();
+        }
+        async function testScreenshot() {
+            const tf = S.tf;
+            if(!tf.target_url||!tf.cookies_text){setStatus('error','请填写URL和Cookie');return;}
+            S.loading=true; setStatus('loading','正在测试截图...'); render();
+            const fd = new FormData();
+            fd.append('target_url',tf.target_url); fd.append('cookies',tf.cookies_text);
+            fd.append('wait_seconds',tf.wait_seconds||5);
+            try {
+                const r = await api('/api/test-screenshot',{method:'POST',body:fd});
+                const d = await r.json(); if(!r.ok) throw new Error(d.detail||'截图失败');
+                S.testScreenshot = d.image_base64;
+                setStatus('success',`截图成功，大小 ${d.size_kb} KB`);
+            } catch(e){setStatus('error',`截图失败: ${e.message}`);}
+            finally{S.loading=false; render();}
         }
 
         // ============================================================
@@ -583,257 +268,191 @@
         function render() {
             const app = document.getElementById('app');
             app.innerHTML = `
-                ${renderHeader()}
-                ${renderSteps()}
+                <div class="app-header">
+                    <h1>📊 千川数据 → 飞书表格</h1>
+                    <p>上传截图手动录入，或配置定时自动截图识别写入</p>
+                </div>
+                <div class="mode-tabs">
+                    <div class="mode-tab ${S.mode==='manual'?'active':''}" onclick="S.mode='manual';S.status=null;render()">📷 手动录入</div>
+                    <div class="mode-tab ${S.mode==='scheduled'?'active':''}" onclick="S.mode='scheduled';S.status=null;loadTasks()">⏰ 定时任务</div>
+                </div>
                 ${renderStatus()}
-                ${state.step === 1 ? renderConfigStep() : ''}
-                ${state.step === 2 ? renderUploadStep() : ''}
-                ${state.step === 3 ? renderPreviewStep() : ''}
-                ${state.step === 4 ? renderDoneStep() : ''}
+                ${S.mode==='manual' ? renderManual() : renderScheduled()}
             `;
             bindEvents();
         }
 
-        function renderHeader() {
-            return `
-                <div class="app-header">
-                    <h1>📊 千川数据 → 飞书表格</h1>
-                    <p>上传千川后台直播数据截图，AI 自动识别并写入飞书多维表格</p>
-                </div>
-            `;
-        }
-
-        function renderSteps() {
-            const steps = [
-                { n: 1, label: '配置参数' },
-                { n: 2, label: '上传截图' },
-                { n: 3, label: '预览确认' },
-                { n: 4, label: '完成写入' },
-            ];
-            return `
-                <div class="steps-bar">
-                    ${steps.map((s, i) => `
-                        <div class="step-item ${state.step === s.n ? 'active' : ''} ${state.step > s.n ? 'done' : ''}">
-                            <span class="step-num">${state.step > s.n ? '✓' : s.n}</span>
-                            <span>${s.label}</span>
-                        </div>
-                        ${i < steps.length - 1 ? '<div class="step-connector"></div>' : ''}
-                    `).join('')}
-                </div>
-            `;
-        }
-
         function renderStatus() {
-            if (!state.status) return '';
-            const { type, text } = state.status;
-            const icon = type === 'loading' ? '<div class="spinner"></div>'
-                       : type === 'success' ? '✅'
-                       : type === 'error' ? '❌'
-                       : 'ℹ️';
+            if(!S.status) return '';
+            const {type,text} = S.status;
+            const icon = type==='loading'?'<div class="spinner"></div>':type==='success'?'✅':type==='error'?'❌':'ℹ️';
             return `<div class="status-bar ${type}">${icon} ${text}</div>`;
         }
 
+        // ---- 手动模式 ----
+        function renderManual() {
+            if(S.step===1) return renderConfigStep();
+            if(S.step===2) return renderUploadStep();
+            if(S.step===3) return renderPreviewStep();
+            if(S.step===4) return renderDoneStep();
+        }
         function renderConfigStep() {
             return `
-                <!-- 后端服务地址 -->
-                <div class="card" style="margin-top: 20px;">
-                    <div class="card-title">
-                        <span class="icon" style="background: rgba(168,85,247,0.15); color: #c084fc;">🖥</span>
-                        服务配置
-                    </div>
-                    <div class="form-grid">
-                        <div class="form-group full">
-                            <label class="form-label">后端服务地址</label>
-                            <input class="form-input" id="inp-backend" placeholder="例如 https://your-server.com 或 http://localhost:8000" value="${state.backendUrl}">
-                            <span class="form-hint">部署后端服务后填写对应地址</span>
-                        </div>
-                    </div>
+                <div class="card" style="margin-top:20px">
+                    <div class="card-title"><span class="icon" style="background:rgba(168,85,247,0.15);color:#c084fc">🖥</span> 服务配置</div>
+                    <div class="form-group full"><label class="form-label">后端服务地址</label>
+                    <input class="form-input" id="inp-backend" placeholder="留空则使用当前地址" value="${S.backendUrl}">
+                    <span class="form-hint">部署后端服务后填写对应地址，前后端同域可留空</span></div>
                 </div>
-
-                <!-- AI 模型配置 -->
                 <div class="card">
-                    <div class="card-title">
-                        <span class="icon" style="background: rgba(59,130,246,0.15); color: #60a5fa;">🤖</span>
-                        AI 模型配置
-                    </div>
+                    <div class="card-title"><span class="icon" style="background:rgba(59,130,246,0.15);color:#60a5fa">🤖</span> AI 模型配置</div>
                     <div class="form-grid">
-                        <div class="form-group">
-                            <label class="form-label">API Key</label>
-                            <input class="form-input" id="inp-apikey" type="password" placeholder="sk-..." value="${state.apiKey}">
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">模型名称</label>
-                            <input class="form-input" id="inp-model" placeholder="qwen-vl-max" value="${state.aiModel}">
-                        </div>
-                        <div class="form-group full">
-                            <label class="form-label">API Base URL</label>
-                            <input class="form-input" id="inp-apibase" placeholder="https://dashscope.aliyuncs.com/compatible-mode/v1" value="${state.apiBase}">
-                            <span class="form-hint">Qwen 默认：https://dashscope.aliyuncs.com/compatible-mode/v1</span>
-                        </div>
+                        <div class="form-group"><label class="form-label">API Key</label><input class="form-input" id="inp-apikey" type="password" placeholder="sk-..." value="${S.apiKey}"></div>
+                        <div class="form-group"><label class="form-label">模型名称</label><input class="form-input" id="inp-model" value="${S.aiModel}"></div>
+                        <div class="form-group full"><label class="form-label">API Base URL</label><input class="form-input" id="inp-apibase" value="${S.apiBase}"></div>
                     </div>
                 </div>
-
-                <!-- 飞书表格配置 -->
                 <div class="card">
-                    <div class="card-title">
-                        <span class="icon" style="background: rgba(16,185,129,0.15); color: #6ee7b7;">📋</span>
-                        飞书多维表格配置
-                    </div>
+                    <div class="card-title"><span class="icon" style="background:rgba(16,185,129,0.15);color:#6ee7b7">📋</span> 飞书多维表格</div>
                     <div class="form-grid">
-                        <div class="form-group">
-                            <label class="form-label">多维表格 App Token</label>
-                            <input class="form-input" id="inp-apptoken" placeholder="bascnXXXXXX" value="${state.appToken}">
-                            <span class="form-hint">多维表格链接中 /base/ 后面的部分</span>
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">数据表 Table ID</label>
-                            <input class="form-input" id="inp-tableid" placeholder="tblXXXXXX" value="${state.tableId}">
-                            <span class="form-hint">数据表链接中 table= 后面的部分</span>
-                        </div>
+                        <div class="form-group"><label class="form-label">多维表格 App Token</label><input class="form-input" id="inp-apptoken" value="${S.appToken}"><span class="form-hint">/base/ 后面的部分</span></div>
+                        <div class="form-group"><label class="form-label">数据表 Table ID</label><input class="form-input" id="inp-tableid" value="${S.tableId}"><span class="form-hint">table= 后面的部分（不含 &view=...）</span></div>
                     </div>
                 </div>
-
-                <!-- 用户指令 -->
                 <div class="card">
-                    <div class="card-title">
-                        <span class="icon" style="background: rgba(245,158,11,0.15); color: #fcd34d;">💡</span>
-                        自定义映射指令 <span style="font-size: 12px; font-weight: 400; color: var(--text-dim);">（可选）</span>
-                    </div>
-                    <div class="form-group">
-                        <textarea class="form-input" id="inp-instruction" placeholder="在这里填写字段映射说明，例如：&#10;- 截图中的"成交金额"对应表格中的"GMV"字段&#10;- 截图中的"千次观看成交金额"对应表格中的"GPM"字段&#10;- 日期请填写今天的日期&#10;- "直播间"字段固定填写"XX直播间"">${state.userInstruction}</textarea>
-                        <span class="form-hint">告诉 AI 如何将截图中的数据指标对应到你的表格字段，不同项目组的表格表头不同，可在此灵活指定</span>
-                    </div>
+                    <div class="card-title"><span class="icon" style="background:rgba(245,158,11,0.15);color:#fcd34d">💡</span> 自定义映射指令 <span style="font-size:12px;font-weight:400;color:var(--text-dim)">（可选）</span></div>
+                    <textarea class="form-input" id="inp-instruction" placeholder="例如：截图中的成交金额对应表格的GMV字段...">${S.userInstruction}</textarea>
                 </div>
-
-                <div class="btn-group">
-                    <button class="btn btn-primary" id="btn-next" ${state.loading ? 'disabled' : ''}>
-                        ${state.loading ? '<div class="spinner"></div>' : ''} 读取表格字段并继续
-                    </button>
-                </div>
-            `;
+                <div class="btn-group"><button class="btn btn-primary" id="btn-next" ${S.loading?'disabled':''}>${S.loading?'<div class="spinner"></div>':''}读取表格字段并继续</button></div>`;
         }
-
         function renderUploadStep() {
-            const fieldsHtml = state.fields ? `
-                <div style="margin-top: 4px;">
-                    <span style="font-size: 12px; color: var(--text-dim);">已读取到的表格字段：</span>
-                    <div class="field-tags">
-                        ${state.fields.map(f => `
-                            <span class="field-tag">${f.field_name} <span class="type-badge">${fieldTypeLabel(f.type)}</span></span>
-                        `).join('')}
-                    </div>
-                </div>
-            ` : '';
-
+            const fieldsHtml = S.fields ? `<div class="field-tags">${S.fields.map(f=>`<span class="field-tag">${f.field_name}<span class="type-badge">${fieldTypeLabel(f.type)}</span></span>`).join('')}</div>` : '';
             return `
-                <div class="card" style="margin-top: 20px;">
-                    <div class="card-title">
-                        <span class="icon" style="background: rgba(16,185,129,0.15); color: #6ee7b7;">📋</span>
-                        表格字段
-                    </div>
-                    ${fieldsHtml}
+                <div class="card" style="margin-top:20px"><div class="card-title"><span class="icon" style="background:rgba(16,185,129,0.15);color:#6ee7b7">📋</span> 表格字段</div>${fieldsHtml}</div>
+                <div class="card"><div class="card-title"><span class="icon" style="background:rgba(245,158,11,0.15);color:#fcd34d">📸</span> 上传截图</div>
+                    <div class="upload-zone" id="upload-zone"><input type="file" id="file-input" accept="image/*">
+                    ${S.imagePreview?`<img src="${S.imagePreview}" class="preview-img">`:'<div style="font-size:36px;opacity:0.6">📤</div><div style="color:var(--text-secondary);font-size:14px">点击或拖拽上传</div>'}</div>
                 </div>
-
-                <div class="card">
-                    <div class="card-title">
-                        <span class="icon" style="background: rgba(245,158,11,0.15); color: #fcd34d;">📸</span>
-                        上传千川后台截图
-                    </div>
-                    <div class="upload-zone" id="upload-zone">
-                        <input type="file" id="file-input" accept="image/*">
-                        ${state.imagePreview
-                            ? `<img src="${state.imagePreview}" class="preview-img" alt="预览">`
-                            : `<div class="upload-icon">📤</div>
-                               <div class="upload-text">点击或拖拽上传截图</div>
-                               <div class="upload-hint">支持 PNG / JPG / WEBP</div>`
-                        }
-                    </div>
-                </div>
-
-                ${state.userInstruction ? `
-                <div class="card">
-                    <div class="card-title">
-                        <span class="icon" style="background: rgba(59,130,246,0.15); color: #60a5fa;">💡</span>
-                        当前映射指令
-                    </div>
-                    <div style="font-size: 13px; color: var(--text-secondary); white-space: pre-wrap; line-height: 1.7;">${state.userInstruction}</div>
-                </div>
-                ` : ''}
-
                 <div class="btn-group">
-                    <button class="btn btn-outline" id="btn-back1">返回修改配置</button>
-                    <button class="btn btn-primary" id="btn-recognize" ${state.loading || !state.imageFile ? 'disabled' : ''}>
-                        ${state.loading ? '<div class="spinner"></div>' : ''} 开始识别
-                    </button>
-                </div>
-
-                ${state.showRaw && state.aiRawResponse ? `
-                <div class="card" style="margin-top: 16px;">
-                    <div class="card-title" style="color: var(--danger);">⚠️ AI 原始返回内容（解析失败）</div>
-                    <div class="collapse-content">${state.aiRawResponse}</div>
-                </div>
-                ` : ''}
-            `;
+                    <button class="btn btn-outline" onclick="S.step=1;S.status=null;render()">返回配置</button>
+                    <button class="btn btn-primary" id="btn-recognize" ${S.loading||!S.imageFile?'disabled':''}>${S.loading?'<div class="spinner"></div>':''}开始识别</button>
+                </div>`;
         }
-
         function renderPreviewStep() {
-            if (!state.recognizedRecords || state.recognizedRecords.length === 0) {
-                return `<div class="card" style="margin-top: 20px;"><p>未识别到数据</p></div>`;
-            }
-
-            // 收集所有字段名
-            const allKeys = [...new Set(state.recognizedRecords.flatMap(r => Object.keys(r)))];
-
+            if(!S.recognizedRecords||!S.recognizedRecords.length) return '<div class="card" style="margin-top:20px"><p>未识别到数据</p></div>';
+            const allKeys = [...new Set(S.recognizedRecords.flatMap(r=>Object.keys(r)))];
             return `
-                <div class="card" style="margin-top: 20px;">
-                    <div class="card-title">
-                        <span class="icon" style="background: rgba(59,130,246,0.15); color: #60a5fa;">👁</span>
-                        识别结果预览
-                        <span style="font-size: 12px; font-weight: 400; color: var(--text-dim);">（可直接编辑修改）</span>
-                    </div>
-                    <div class="preview-table-wrap">
-                        <table class="preview-table">
-                            <thead>
-                                <tr>${allKeys.map(k => `<th>${k}</th>`).join('')}</tr>
-                            </thead>
-                            <tbody>
-                                ${state.recognizedRecords.map((rec, ri) => `
-                                    <tr>
-                                        ${allKeys.map(k => `
-                                            <td><input class="cell-edit" data-row="${ri}" data-key="${k}" value="${rec[k] !== undefined ? rec[k] : ''}"></td>
-                                        `).join('')}
-                                    </tr>
-                                `).join('')}
-                            </tbody>
-                        </table>
-                    </div>
-
-                    <div class="collapse-toggle" id="toggle-raw">▶ 查看 AI 原始返回</div>
-                    ${state.showRaw ? `<div class="collapse-content">${state.aiRawResponse || ''}</div>` : ''}
+                <div class="card" style="margin-top:20px">
+                    <div class="card-title"><span class="icon" style="background:rgba(59,130,246,0.15);color:#60a5fa">👁</span> 识别结果预览 <span style="font-size:12px;font-weight:400;color:var(--text-dim)">（可编辑修改）</span></div>
+                    <div class="preview-table-wrap"><table class="preview-table">
+                        <thead><tr>${allKeys.map(k=>`<th>${k}</th>`).join('')}</tr></thead>
+                        <tbody>${S.recognizedRecords.map((rec,ri)=>`<tr>${allKeys.map(k=>`<td><input class="cell-edit" data-row="${ri}" data-key="${k}" value="${rec[k]!==undefined?rec[k]:''}"></td>`).join('')}</tr>`).join('')}</tbody>
+                    </table></div>
+                    <div style="cursor:pointer;color:var(--text-dim);font-size:12px;margin-top:12px" onclick="S.showRaw=!S.showRaw;render()">▶ 查看 AI 原始返回</div>
+                    ${S.showRaw?`<div class="collapse-content">${S.aiRawResponse||''}</div>`:''}
                 </div>
-
                 <div class="btn-group">
-                    <button class="btn btn-outline" id="btn-back2">返回重新识别</button>
-                    <button class="btn btn-success" id="btn-write" ${state.loading ? 'disabled' : ''}>
-                        ${state.loading ? '<div class="spinner"></div>' : ''} ✅ 确认写入飞书表格
-                    </button>
-                </div>
-            `;
+                    <button class="btn btn-outline" onclick="S.step=2;S.status=null;render()">返回重新识别</button>
+                    <button class="btn btn-success" id="btn-write" ${S.loading?'disabled':''}>${S.loading?'<div class="spinner"></div>':''}✅ 确认写入飞书表格</button>
+                </div>`;
+        }
+        function renderDoneStep() {
+            return `<div class="card" style="margin-top:20px;text-align:center;padding:48px 28px">
+                <div style="font-size:48px;margin-bottom:16px">🎉</div>
+                <div style="font-size:20px;font-weight:700;margin-bottom:8px">写入成功！</div>
+                <p style="color:var(--text-secondary);margin-bottom:24px">已成功写入 ${S.recognizedRecords?S.recognizedRecords.length:0} 条记录</p>
+                <div class="btn-group">
+                    <button class="btn btn-outline" onclick="S.step=2;S.imageFile=null;S.imagePreview=null;S.recognizedRecords=null;S.status=null;render()">继续录入</button>
+                    <button class="btn btn-outline" onclick="S.step=1;S.fields=null;S.imageFile=null;S.imagePreview=null;S.recognizedRecords=null;S.status=null;render()">重新配置</button>
+                </div></div>`;
         }
 
-        function renderDoneStep() {
+        // ---- 定时任务模式 ----
+        function renderScheduled() {
             return `
-                <div class="card" style="margin-top: 20px; text-align: center; padding: 48px 28px;">
-                    <div style="font-size: 48px; margin-bottom: 16px;">🎉</div>
-                    <div style="font-size: 20px; font-weight: 700; margin-bottom: 8px;">写入成功！</div>
-                    <p style="color: var(--text-secondary); margin-bottom: 24px;">
-                        已成功将 ${state.recognizedRecords ? state.recognizedRecords.length : 0} 条记录写入飞书多维表格
-                    </p>
-                    <div class="btn-group">
-                        <button class="btn btn-outline" id="btn-new">继续录入下一张截图</button>
-                        <button class="btn btn-outline" id="btn-reset">重新配置</button>
+                <!-- 基础配置（共用） -->
+                <div class="card" style="margin-top:20px">
+                    <div class="card-title"><span class="icon" style="background:rgba(59,130,246,0.15);color:#60a5fa">⚙️</span> 基础配置（AI + 飞书）</div>
+                    <div class="form-grid">
+                        <div class="form-group"><label class="form-label">AI API Key</label><input class="form-input" id="s-apikey" type="password" value="${S.apiKey}"></div>
+                        <div class="form-group"><label class="form-label">模型</label><input class="form-input" id="s-model" value="${S.aiModel}"></div>
+                        <div class="form-group"><label class="form-label">App Token</label><input class="form-input" id="s-apptoken" value="${S.appToken}"></div>
+                        <div class="form-group"><label class="form-label">Table ID</label><input class="form-input" id="s-tableid" value="${S.tableId}"></div>
+                        <div class="form-group full"><label class="form-label">映射指令</label><textarea class="form-input" id="s-instruction" style="min-height:60px">${S.userInstruction}</textarea></div>
                     </div>
                 </div>
+
+                <!-- 新建任务 -->
+                <div class="card">
+                    <div class="card-title"><span class="icon" style="background:rgba(16,185,129,0.15);color:#6ee7b7">➕</span> 新建定时任务</div>
+                    <div class="form-grid">
+                        <div class="form-group"><label class="form-label">任务名称</label><input class="form-input" id="tf-name" placeholder="例如：A组直播间小时报" value="${S.tf.task_name}"></div>
+                        <div class="form-group"><label class="form-label">页面加载等待(秒)</label><input class="form-input" id="tf-wait" type="number" value="${S.tf.wait_seconds}"></div>
+                        <div class="form-group full"><label class="form-label">千川后台目标页面 URL</label><input class="form-input" id="tf-url" placeholder="https://qianchuan.jinritemai.com/..." value="${S.tf.target_url}"><span class="form-hint">填写你想截图的千川后台页面完整链接</span></div>
+                        <div class="form-group full"><label class="form-label">Cookie（JSON 格式）</label><textarea class="form-input" id="tf-cookies" placeholder='[{"name":"sessionid","value":"xxx","domain":".jinritemai.com"}]'>${S.tf.cookies_text}</textarea>
+                        <span class="form-hint">在千川后台页面按 F12 → Console → 输入 document.cookie 获取，然后转为 JSON 数组格式。每个对象需含 name、value、domain 字段</span></div>
+
+                        <div class="form-group"><label class="form-label">执行方式</label>
+                            <select class="form-input" id="tf-type">
+                                <option value="hourly" ${S.tf.schedule_type==='hourly'?'selected':''}>每小时定时</option>
+                                <option value="daily" ${S.tf.schedule_type==='daily'?'selected':''}>每天定时</option>
+                                <option value="interval" ${S.tf.schedule_type==='interval'?'selected':''}>固定间隔</option>
+                            </select>
+                        </div>
+                        <div class="form-group"><label class="form-label">${S.tf.schedule_type==='interval'?'间隔(分钟)':S.tf.schedule_type==='daily'?'小时(逗号分隔，如 9,12,18)':'第几分钟(逗号分隔)'}</label>
+                            ${S.tf.schedule_type==='interval'
+                                ? `<input class="form-input" id="tf-interval" type="number" value="${S.tf.interval_minutes}">`
+                                : S.tf.schedule_type==='daily'
+                                    ? `<input class="form-input" id="tf-hours" placeholder="9,12,18" value="${S.tf.trigger_hours}">`
+                                    : `<input class="form-input" id="tf-minutes" placeholder="0,30" value="${S.tf.trigger_minutes}">`}
+                        </div>
+                        ${S.tf.schedule_type==='daily' ? `<div class="form-group"><label class="form-label">第几分钟</label><input class="form-input" id="tf-minutes2" placeholder="0" value="${S.tf.trigger_minutes}"></div>` : ''}
+                    </div>
+                    <div class="btn-group" style="justify-content:flex-start">
+                        <button class="btn btn-outline btn-sm" id="btn-test-screenshot" ${S.loading?'disabled':''}>${S.loading?'<div class="spinner"></div>':''}🔍 测试截图</button>
+                        <button class="btn btn-primary btn-sm" id="btn-create-task">➕ 创建任务</button>
+                    </div>
+                    ${S.testScreenshot ? `<div class="screenshot-preview"><img src="data:image/png;base64,${S.testScreenshot}"></div>` : ''}
+                </div>
+
+                <!-- 任务列表 -->
+                <div class="card">
+                    <div class="card-title"><span class="icon" style="background:rgba(245,158,11,0.15);color:#fcd34d">📋</span> 任务列表 <button class="btn btn-outline btn-sm" style="margin-left:auto" onclick="loadTasks()">刷新</button></div>
+                    ${S.tasks.length === 0 ? '<p style="color:var(--text-dim);font-size:13px">暂无任务</p>' :
+                    S.tasks.map(t => `
+                        <div class="task-card">
+                            <div class="task-header">
+                                <span class="task-name">${t.task_name}</span>
+                                <span class="task-badge ${t.enabled?(t.status||'idle'):'disabled'}">${t.enabled?(t.status==='running'?'运行中':t.status==='error'?'出错':'等待中'):'已暂停'}</span>
+                            </div>
+                            <div class="task-meta">
+                                URL: ${t.target_url.substring(0,60)}...<br>
+                                调度: ${t.schedule_type==='hourly'?`每小时第 ${t.trigger_minutes} 分`:t.schedule_type==='daily'?`每天 ${t.trigger_hours} 点 ${t.trigger_minutes} 分`:`每 ${t.interval_minutes} 分钟`}<br>
+                                ${t.last_run ? `上次执行: ${t.last_run.replace('T',' ').substring(0,19)}` : '尚未执行'}
+                            </div>
+                            <div class="task-actions">
+                                <button class="btn btn-outline btn-sm" onclick="toggleTask('${t.task_id}')">${t.enabled?'⏸ 暂停':'▶ 启用'}</button>
+                                <button class="btn btn-outline btn-sm" onclick="runTaskNow('${t.task_id}')">⚡ 立即执行</button>
+                                <button class="btn btn-outline btn-sm" onclick="loadTaskLogs('${t.task_id}')">📄 日志</button>
+                                <button class="btn btn-danger btn-sm" onclick="deleteTask('${t.task_id}')">🗑</button>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+
+                <!-- 日志 -->
+                ${S.viewingTaskId ? `
+                <div class="card">
+                    <div class="card-title"><span class="icon" style="background:rgba(59,130,246,0.15);color:#60a5fa">📄</span> 任务日志 <button class="btn btn-outline btn-sm" style="margin-left:auto" onclick="loadTaskLogs('${S.viewingTaskId}')">刷新</button></div>
+                    ${S.taskLogs.length === 0 ? '<p style="color:var(--text-dim);font-size:13px">暂无日志</p>' :
+                    `<div style="max-height:300px;overflow-y:auto">${S.taskLogs.slice().reverse().map(l=>`
+                        <div class="log-entry">
+                            <span class="log-time">${l.time}</span>
+                            <span class="log-level ${l.level}">${l.level}</span>
+                            <span>${l.msg}</span>
+                        </div>
+                    `).join('')}</div>`}
+                </div>` : ''}
             `;
         }
 
@@ -841,137 +460,58 @@
         // 事件绑定
         // ============================================================
         function bindEvents() {
-            // 配置页输入
-            document.querySelectorAll('#inp-backend, #inp-apikey, #inp-apibase, #inp-model, #inp-apptoken, #inp-tableid').forEach(el => {
-                el.addEventListener('input', (e) => {
-                    const map = {
-                        'inp-backend': 'backendUrl',
-                        'inp-apikey': 'apiKey',
-                        'inp-apibase': 'apiBase',
-                        'inp-model': 'aiModel',
-                        'inp-apptoken': 'appToken',
-                        'inp-tableid': 'tableId',
-                    };
-                    const key = map[e.target.id];
-                    if (key) state[key] = e.target.value;
-                });
+            // 手动模式输入
+            const inputMap = {'inp-backend':'backendUrl','inp-apikey':'apiKey','inp-apibase':'apiBase','inp-model':'aiModel','inp-apptoken':'appToken','inp-tableid':'tableId','inp-instruction':'userInstruction'};
+            Object.entries(inputMap).forEach(([id,key]) => {
+                const el = document.getElementById(id);
+                if(el) el.addEventListener('input', e => { S[key]=e.target.value; });
+            });
+            // 定时模式共用配置
+            const sMap = {'s-apikey':'apiKey','s-model':'aiModel','s-apptoken':'appToken','s-tableid':'tableId','s-instruction':'userInstruction'};
+            Object.entries(sMap).forEach(([id,key]) => {
+                const el = document.getElementById(id);
+                if(el) el.addEventListener('input', e => { S[key]=e.target.value; });
+            });
+            // 任务表单
+            const tfMap = {'tf-name':'task_name','tf-url':'target_url','tf-cookies':'cookies_text','tf-wait':'wait_seconds','tf-type':'schedule_type','tf-minutes':'trigger_minutes','tf-minutes2':'trigger_minutes','tf-hours':'trigger_hours','tf-interval':'interval_minutes'};
+            Object.entries(tfMap).forEach(([id,key]) => {
+                const el = document.getElementById(id);
+                if(el) el.addEventListener('input', e => { S.tf[key]=e.target.value; });
+                if(el && el.tagName==='SELECT') el.addEventListener('change', e => { S.tf[key]=e.target.value; render(); });
             });
 
-            const instrEl = document.getElementById('inp-instruction');
-            if (instrEl) {
-                instrEl.addEventListener('input', (e) => { state.userInstruction = e.target.value; });
-            }
-
-            // 下一步（读取字段）
+            // 按钮
             const btnNext = document.getElementById('btn-next');
-            if (btnNext) {
-                btnNext.addEventListener('click', () => {
-                    // 校验
-                    if (!state.backendUrl) { setStatus('error', '请填写后端服务地址'); return; }
-                    if (!state.apiKey) { setStatus('error', '请填写 AI API Key'); return; }
-                    if (!state.appToken) { setStatus('error', '请填写多维表格 App Token'); return; }
-                    if (!state.tableId) { setStatus('error', '请填写数据表 Table ID'); return; }
-                    saveConfig();
-                    fetchFields();
-                });
-            }
-
-            // 文件上传
+            if(btnNext) btnNext.addEventListener('click', () => {
+                if(!S.apiKey){setStatus('error','请填写API Key');return;}
+                if(!S.appToken){setStatus('error','请填写App Token');return;}
+                if(!S.tableId){setStatus('error','请填写Table ID');return;}
+                saveConfig(); fetchFields();
+            });
             const fileInput = document.getElementById('file-input');
-            if (fileInput) {
-                fileInput.addEventListener('change', (e) => {
-                    const file = e.target.files[0];
-                    if (file) {
-                        state.imageFile = file;
-                        state.imagePreview = URL.createObjectURL(file);
-                        state.status = null;
-                        state.showRaw = false;
-                        render();
-                    }
-                });
-            }
-
-            // 拖拽上传
-            const uploadZone = document.getElementById('upload-zone');
-            if (uploadZone) {
-                uploadZone.addEventListener('dragover', (e) => { e.preventDefault(); uploadZone.classList.add('dragover'); });
-                uploadZone.addEventListener('dragleave', () => { uploadZone.classList.remove('dragover'); });
-                uploadZone.addEventListener('drop', (e) => {
-                    e.preventDefault();
-                    uploadZone.classList.remove('dragover');
-                    const file = e.dataTransfer.files[0];
-                    if (file && file.type.startsWith('image/')) {
-                        state.imageFile = file;
-                        state.imagePreview = URL.createObjectURL(file);
-                        state.status = null;
-                        state.showRaw = false;
-                        render();
-                    }
-                });
-            }
-
-            // 识别按钮
+            if(fileInput) fileInput.addEventListener('change', e => {
+                const f = e.target.files[0];
+                if(f){S.imageFile=f; S.imagePreview=URL.createObjectURL(f); S.status=null; S.showRaw=false; render();}
+            });
             const btnRec = document.getElementById('btn-recognize');
-            if (btnRec) btnRec.addEventListener('click', recognizeImage);
-
-            // 返回按钮
-            const btnBack1 = document.getElementById('btn-back1');
-            if (btnBack1) btnBack1.addEventListener('click', () => { state.step = 1; state.status = null; render(); });
-            const btnBack2 = document.getElementById('btn-back2');
-            if (btnBack2) btnBack2.addEventListener('click', () => { state.step = 2; state.status = null; render(); });
-
-            // 写入按钮
+            if(btnRec) btnRec.addEventListener('click', recognizeImage);
             const btnWrite = document.getElementById('btn-write');
-            if (btnWrite) btnWrite.addEventListener('click', writeRecords);
+            if(btnWrite) btnWrite.addEventListener('click', writeRecords);
 
-            // 表格编辑
             document.querySelectorAll('.cell-edit').forEach(el => {
-                el.addEventListener('change', (e) => {
-                    const row = parseInt(e.target.dataset.row);
-                    const key = e.target.dataset.key;
-                    // 尝试解析为数字
-                    let val = e.target.value;
-                    if (val !== '' && !isNaN(Number(val))) val = Number(val);
-                    state.recognizedRecords[row][key] = val;
+                el.addEventListener('change', e => {
+                    const row=parseInt(e.target.dataset.row), key=e.target.dataset.key;
+                    let val=e.target.value; if(val!==''&&!isNaN(Number(val))) val=Number(val);
+                    S.recognizedRecords[row][key]=val;
                 });
             });
 
-            // 折叠 AI 原始返回
-            const toggleRaw = document.getElementById('toggle-raw');
-            if (toggleRaw) {
-                toggleRaw.addEventListener('click', () => {
-                    state.showRaw = !state.showRaw;
-                    render();
-                });
-            }
-
-            // 完成后操作
-            const btnNew = document.getElementById('btn-new');
-            if (btnNew) btnNew.addEventListener('click', () => {
-                state.step = 2;
-                state.imageFile = null;
-                state.imagePreview = null;
-                state.recognizedRecords = null;
-                state.aiRawResponse = null;
-                state.status = null;
-                state.showRaw = false;
-                render();
-            });
-            const btnReset = document.getElementById('btn-reset');
-            if (btnReset) btnReset.addEventListener('click', () => {
-                state.step = 1;
-                state.fields = null;
-                state.imageFile = null;
-                state.imagePreview = null;
-                state.recognizedRecords = null;
-                state.aiRawResponse = null;
-                state.status = null;
-                state.showRaw = false;
-                render();
-            });
+            const btnTest = document.getElementById('btn-test-screenshot');
+            if(btnTest) btnTest.addEventListener('click', () => { saveConfig(); testScreenshot(); });
+            const btnCreate = document.getElementById('btn-create-task');
+            if(btnCreate) btnCreate.addEventListener('click', () => { saveConfig(); createTask(); });
         }
 
-        // 初始渲染
         render();
     </script>
 </body>
