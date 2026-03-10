@@ -576,6 +576,86 @@ async def delete_task(task_id: str):
     return {"message": "任务已删除"}
 
 
+@app.post("/api/auto")
+async def api_auto_recognize_and_write(
+    image: UploadFile = File(...),
+    app_token: str = Form(...),
+    table_id: str = Form(...),
+    ai_api_key: str = Form(...),
+    ai_api_base: str = Form(default="https://dashscope.aliyuncs.com/compatible-mode/v1"),
+    ai_model: str = Form(default="qwen-vl-max"),
+    user_instruction: str = Form(default=""),
+):
+    """
+    一步到位接口：上传截图 → AI识别 → 类型转换 → 写入飞书
+    适合 RPA / 自动化工具调用
+    """
+    # 1. 读取表格字段
+    fields = await get_table_fields(app_token, table_id)
+    fields_desc = json.dumps(fields, ensure_ascii=False, indent=2)
+
+    # 2. 读取图片
+    image_bytes = await image.read()
+    image_base64 = base64.b64encode(image_bytes).decode("utf-8")
+    image_mime = image.content_type or "image/png"
+
+    # 3. AI 识别
+    system_prompt = f"""你是一个数据识别助手。你的任务是：
+1. 分析千川后台直播数据截图，识别所有数据指标
+2. 根据目标飞书表格字段结构映射数据
+3. 输出严格 JSON
+
+目标表格字段：
+{fields_desc}
+
+规则：
+- 仅输出 JSON：{{"records": [{{"字段名1": "值1", "字段名2": 值2}}]}}
+- 数值字段输出纯数字（不带单位逗号），文本字段输出字符串
+- 日期字段使用毫秒时间戳
+- 找不到对应数据的字段跳过"""
+
+    user_prompt = "请识别这张千川后台截图中的所有数据，按表格字段映射。"
+    if user_instruction.strip():
+        user_prompt += f"\n\n【用户补充说明】\n{user_instruction}"
+
+    ai_result = await call_qwen_vision(
+        api_key=ai_api_key, api_base=ai_api_base, model=ai_model,
+        system_prompt=system_prompt, user_prompt=user_prompt,
+        image_base64=image_base64, image_mime=image_mime,
+    )
+
+    # 4. 解析
+    try:
+        records = parse_ai_json(ai_result)
+    except json.JSONDecodeError:
+        return {"success": False, "step": "parse", "ai_raw_response": ai_result,
+                "error": "AI返回无法解析为JSON"}
+
+    if not records:
+        return {"success": False, "step": "parse", "error": "未识别到数据", "ai_raw_response": ai_result}
+
+    # 5. 类型转换
+    records = await convert_record_types(records, app_token, table_id)
+    if not records:
+        return {"success": False, "step": "convert", "error": "类型转换后无有效记录"}
+
+    # 6. 写入飞书
+    try:
+        if len(records) == 1:
+            result = await write_table_record(app_token, table_id, records[0])
+        else:
+            result = await batch_write_table_records(app_token, table_id, records)
+    except Exception as e:
+        return {"success": False, "step": "write", "error": str(e), "recognized_records": records}
+
+    return {
+        "success": True,
+        "records_written": len(records),
+        "recognized_records": records,
+        "ai_raw_response": ai_result,
+    }
+
+
 @app.post("/api/test-screenshot")
 async def test_screenshot(
     target_url: str = Form(...),
